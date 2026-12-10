@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas • JUNGKOOK 3D Bling Tree</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04030c;
+      font-family: 'Inter', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .font-luxury {
+      font-family: 'Cinzel Decorative', 'Playfair Display', serif;
+    }
+    .glass-panel {
+      background: rgba(14, 12, 28, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .btn-glow {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-glow:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 18px rgba(216, 180, 254, 0.28);
+    }
+    .btn-glow:active {
+      transform: scale(0.97);
+    }
+    .title-shimmer {
+      background: linear-gradient(120deg, #ffffff 15%, #f5d0fe 35%, #fde68a 55%, #ffffff 75%, #e9d5ff 95%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 5s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(232, 121, 249, 0.35));
+    }
+    @keyframes shimmerText {
+      to {
+        background-position: 220% center;
+      }
+    }
+  </style>
+</head>
+<body class="text-white antialiased">
+  <!-- Main 3D Canvas -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Top Luxury Header Overlay -->
+  <header id="topHeader" class="fixed top-0 left-0 right-0 z-20 pointer-events-none flex flex-col items-center pt-5 sm:pt-7 px-4 transition-opacity duration-500">
+    <div class="flex items-center gap-2 text-[11px] sm:text-xs tracking-[0.35em] uppercase text-purple-200/80 mb-1">
+      <span>✦</span>
+      <span>Winter Diamond Edition</span>
+      <span>✦</span>
+    </div>
+    <h1 class="font-luxury text-2xl sm:text-4xl md:text-5xl font-bold tracking-wider text-center title-shimmer">
+      Merry Christmas • Jungkook
+    </h1>
+    <p id="modeSubtitle" class="mt-1.5 text-xs sm:text-sm text-white/70 font-light tracking-wide text-center">
+      Kéo để xoay góc nhìn • Cuộn hoặc chụm ngón tay để phóng to
+    </p>
+  </header>
+
+  <!-- Floating Toggle Button to Hide/Show UI for Clean Screen Recording -->
+  <button
+    id="toggleUiBtn"
+    title="Ẩn / Hiện bảng điều khiển"
+    class="fixed top-4 right-4 z-30 glass-panel btn-glow rounded-full p-2.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-white cursor-pointer"
+  >
+    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+    </svg>
+    <span id="toggleUiText" class="hidden sm:inline">Ẩn UI</span>
+  </button>
+
+  <!-- Bottom Glassmorphism Control Dock -->
+  <div id="controlDock" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl transition-all duration-500">
+    <div class="glass-panel rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col gap-3">
+      
+      <!-- Top Row: Primary Mode Switch & Music Box -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Mode Toggle -->
+        <div class="flex items-center bg-white/5 rounded-xl p-1 border border-white/10 flex-1 min-w-[240px]">
+          <button
+            id="modeTreeBtn"
+            class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-lg shadow-purple-500/25 cursor-pointer"
+          >
+            🎄 Cây Thông & Tên Xoay
+          </button>
+          <button
+            id="modeMorphBtn"
+            class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 text-white/75 hover:text-white cursor-pointer"
+          >
+            ✨ Xếp Chữ JUNGKOOK
+          </button>
+        </div>
+
+        <!-- Music Box Chimes Toggle -->
+        <button
+          id="musicBtn"
+          class="btn-glow py-2.5 px-3.5 rounded-xl bg-white/8 border border-white/15 text-xs sm:text-sm font-medium flex items-center gap-2 text-white/90 cursor-pointer"
+        >
+          <span id="musicIcon" class="text-base">🎵</span>
+          <span id="musicLabel">Nhạc hộp nhạc: Tắt</span>
+        </button>
+      </div>
+
+      <!-- Bottom Row: Color Palettes & Spin Speed -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-white/10">
+        
+        <!-- Color Palette Selector -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] uppercase tracking-wider text-white/50 mr-1 hidden sm:inline">Màu Bling:</span>
+          
+          <button
+            data-theme="purple"
+            class="theme-btn active-theme py-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-purple-300/60 bg-purple-500/25 text-white transition-all cursor-pointer"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-purple-500 to-fuchsia-200 shadow-[0_0_8px_#d8b4fe]"></span>
+            <span>Tím Bora & Bạc</span>
+          </button>
+
+          <button
+            data-theme="gold"
+            class="theme-btn py-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-white/10 bg-white/5 text-white/75 hover:text-white transition-all cursor-pointer"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-emerald-400 to-amber-200 shadow-[0_0_8px_#fde047]"></span>
+            <span>Vàng Kim & Lục Bảo</span>
+          </button>
+
+          <button
+            data-theme="rose"
+            class="theme-btn py-1.5 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-white/10 bg-white/5 text-white/75 hover:text-white transition-all cursor-pointer"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-rose-400 to-amber-100 shadow-[0_0_8px_#fda4af]"></span>
+            <span>Hồng Kim Cương</span>
+          </button>
+        </div>
+
+        <!-- Spin Speed Selector -->
+        <div class="flex items-center gap-1 bg-white/5 rounded-xl p-1 border border-white/10 ml-auto">
+          <span class="text-[11px] text-white/50 px-1.5">Tốc độ:</span>
+          <button data-speed="0.45" class="speed-btn py-1 px-2 rounded-lg text-xs text-white/70 hover:text-white transition cursor-pointer">Chậm</button>
+          <button data-speed="1.0" class="speed-btn active-speed py-1 px-2.5 rounded-lg text-xs bg-white/15 text-white font-medium transition cursor-pointer">Vừa</button>
+          <button data-speed="1.9" class="speed-btn py-1 px-2 rounded-lg text-xs text-white/70 hover:text-white transition cursor-pointer">Nhanh</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MERRY CHRISTMAS • JUNGKOOK 3D BLING-BLING PARTICLE ENGINE
+     * High-DPI HTML5 Canvas, Additive Blending, 3D Cylindrical Orbit & Morphing
+     * ============================================================================
+     */
+
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // Color Themes Configuration
+    const THEMES = {
+      purple: {
+        name: 'Tím Bora & Bạc',
+        bgTop: '#070414',
+        bgMid: '#120829',
+        bgBot: '#04020a',
+        treePrimary: ['#c084fc', '#a855f7', '#e879f9', '#9333ea'],
+        treeSecondary: ['#ffffff', '#f3e8ff', '#ddd6fe', '#38bdf8'],
+        garland: ['#ffffff', '#f0abfc', '#fde68a', '#e9d5ff'],
+        ribbonText: ['#ffffff', '#f5d0fe', '#e879f9', '#fde047'],
+        starCore: '#ffffff',
+        starGlow: '#e879f9',
+        starRays: '#f3e8ff'
+      },
+      gold: {
+        name: 'Vàng Kim & Lục Bảo',
+        bgTop: '#030d0b',
+        bgMid: '#071d18',
+        bgBot: '#020706',
+        treePrimary: ['#10b981', '#34d399', '#059669', '#6ee7b7'],
+        treeSecondary: ['#fde047', '#f59e0b', '#ffffff', '#fef08a'],
+        garland: ['#ffffff', '#fde047', '#fbbf24', '#fef9c3'],
+        ribbonText: ['#ffffff', '#fef08a', '#fbbf24', '#a7f3d0'],
+        starCore: '#ffffff',
+        starGlow: '#fbbf24',
+        starRays: '#fef08a'
+      },
+      rose: {
+        name: 'Hồng Kim Cương',
+        bgTop: '#12050c',
+        bgMid: '#240a18',
+        bgBot: '#080205',
+        treePrimary: ['#fb7185', '#f43f5e', '#fda4af', '#f472b6'],
+        treeSecondary: ['#ffffff', '#ffe4e6', '#fde68a', '#fbcfe8'],
+        garland: ['#ffffff', '#fecdd3', '#fef3c7', '#fbcfe8'],
+        ribbonText: ['#ffffff', '#ffe4e6', '#fda4af', '#fde68a'],
+        starCore: '#ffffff',
+        starGlow: '#fb7185',
+        starRays: '#ffe4e6'
+      }
+    };
+
+    // Application State
+    const state = {
+      themeKey: 'purple',
+      morphMode: false,         // false = Tree + Orbiting Name, true = Giant 3D JUNGKOOK Morph
+      morphProgress: 0,         // 0 to 1 smooth transition
+      spinSpeed: 1.0,
+      orbitAngle: 0,
+      treeSpinAngle: 0,
+      camYaw: 0,
+      camPitch: 0.14,
+      targetYaw: 0,
+      targetPitch: 0.14,
+      zoom: 1.0,
+      targetZoom: 1.0,
+      isDragging: false,
+      lastPointerX: 0,
+      lastPointerY: 0,
+      pinchDist: 0,
+      uiHidden: false,
+      time: 0
+    };
+
+    // Pre-rendered Glow Sprite Cache for 60fps performance
+    const spriteCache = new Map();
+
+    function getGlowSprite(color, size = 64) {
+      const key = `${color}_${size}`;
+      if (spriteCache.has(key)) return spriteCache.get(key);
+
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext('2d');
+      const half = size / 2;
+
+      const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.22, color);
+      grad.addColorStop(0.55, hexToRgba(color, 0.35));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, size, size);
+
+      spriteCache.set(key, off);
+      return off;
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    // Resize Handler
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    /**
+     * ============================================================================
+     * TEXT SAMPLING ENGINE: Sample "JUNGKOOK" into 3D Coordinates
+     * ============================================================================
+     */
+    function sampleTextPoints(text, sampleStep = 3) {
+      const off = document.createElement('canvas');
+      const octx = off.getContext('2d');
+      off.width = 1200;
+      off.height = 260;
+
+      octx.clearRect(0, 0, off.width, off.height);
+      octx.fillStyle = '#ffffff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.font = '900 132px "Cinzel Decorative", "Playfair Display", Georgia, serif';
+      octx.fillText(text, off.width / 2, off.height / 2);
+
+      const imgData = octx.getImageData(0, 0, off.width, off.height).data;
+      const points = [];
+
+      // Find bounding box of non-transparent pixels
+      let minX = off.width, maxX = 0, minY = off.height, maxY = 0;
+      for (let y = 0; y < off.height; y += 2) {
+        for (let x = 0; x < off.width; x += 2) {
+          const alpha = imgData[(y * off.width + x) * 4 + 3];
+          if (alpha > 128) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      const spanX = Math.max(1, maxX - minX);
+      const spanY = Math.max(1, maxY - minY);
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+
+      for (let y = minY; y <= maxY; y += sampleStep) {
+        for (let x = minX; x <= maxX; x += sampleStep) {
+          const alpha = imgData[(y * off.width + x) * 4 + 3];
+          if (alpha > 140) {
+            // Normalize nx in [-1, 1], ny in [-1, 1]
+            const nx = (x - centerX) / (spanX * 0.5);
+            const ny = (y - centerY) / (spanY * 0.5);
+            points.push({ nx, ny, aspect: spanX / spanY });
+          }
+        }
+      }
+      return points;
+    }
+
+    const sampledNamePoints = sampleTextPoints('JUNGKOOK', 3);
+
+    /**
+     * ============================================================================
+     * PARTICLE SYSTEMS INITIALIZATION
+     * ============================================================================
+     */
+    const TREE_PARTICLE_COUNT = 2600;
+    const RIBBON_PARTICLE_COUNT = 950;
+    const STAR_COUNT = 160;
+    const SNOW_COUNT = 110;
+    const BOKEH_COUNT = 26;
+
+    const treeParticles = [];
+    const ribbonParticles = [];
+    const bgStars = [];
+    const snowflakes = [];
+    const bokehOrbs = [];
+    const cursorSparkles = [];
+
+    // 1. Background Twinkling Stars
+    for (let i = 0; i < STAR_COUNT; i++) {
+      bgStars.push({
+        x: Math.random(),
+        y: Math.random(),
+        size: 0.6 + Math.random() * 1.9,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.8 + Math.random() * 2.5,
+        isCross: Math.random() < 0.2
+      });
+    }
+
+    // 2. Soft Ambient Bokeh Circles
+    for (let i = 0; i < BOKEH_COUNT; i++) {
+      bokehOrbs.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 22 + Math.random() * 68,
+        vx: (Math.random() - 0.5) * 0.00018,
+        vy: -0.00008 - Math.random() * 0.00018,
+        alpha: 0.03 + Math.random() * 0.065,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // 3. Gentle Falling Snowflakes
+    for (let i = 0; i < SNOW_COUNT; i++) {
+      snowflakes.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.0 + Math.random() * 2.6,
+        vy: 0.0006 + Math.random() * 0.0014,
+        driftPhase: Math.random() * Math.PI * 2,
+        driftAmp: 0.0004 + Math.random() * 0.0008,
+        alpha: 0.25 + Math.random() * 0.65
+      });
+    }
+
+    // 4. Tree Particles (Each also stores a target 3D position for the 'JUNGKOOK' Morph mode!)
+    const TREE_HEIGHT = 440;
+    const TREE_BASE_RADIUS = 175;
+
+    for (let i = 0; i < TREE_PARTICLE_COUNT; i++) {
+      const ratio = i / TREE_PARTICLE_COUNT;
+      let tx, ty, tz, category, size, colorIndex;
+
+      if (ratio < 0.66) {
+        // Conical Pine Foliage with layered branches
+        category = 'foliage';
+        const hNorm = Math.pow(Math.random(), 0.82); // denser near bottom
+        const y = TREE_HEIGHT * 0.46 - hNorm * TREE_HEIGHT;
+        const tierWave = 1 + 0.14 * Math.sin(hNorm * Math.PI * 11);
+        const maxR = TREE_BASE_RADIUS * (1 - hNorm * 0.96) * tierWave;
+        const radius = maxR * (0.35 + 0.65 * Math.sqrt(Math.random()));
+        const theta = Math.random() * Math.PI * 2;
+
+        tx = Math.cos(theta) * radius;
+        ty = y;
+        tz = Math.sin(theta) * radius;
+        size = 1.4 + Math.random() * 2.2;
+        colorIndex = Math.floor(Math.random() * 4);
+      } else if (ratio < 0.88) {
+        // Spiraling Luxury Diamond & Fairy-Light Garlands
+        category = 'garland';
+        const gNorm = (ratio - 0.66) / 0.22;
+        const strand = i % 2; // Dual intertwined spirals
+        const turns = 5.2;
+        const theta = gNorm * Math.PI * 2 * turns + strand * Math.PI;
+        const y = TREE_HEIGHT * 0.45 - gNorm * (TREE_HEIGHT * 0.95);
+        const radius = TREE_BASE_RADIUS * (1 - gNorm * 0.95) + 6 + (Math.random() - 0.5) * 7;
+
+        tx = Math.cos(theta) * radius;
+        ty = y + (Math.random() - 0.5) * 5;
+        tz = Math.sin(theta) * radius;
+        size = 2.0 + Math.random() * 2.7;
+        colorIndex = Math.floor(Math.random() * 4);
+      } else if (ratio < 0.96) {
+        // Sparkling Luxury Ornaments & Baubles
+        category = 'ornament';
+        const hNorm = 0.06 + Math.random() * 0.84;
+        const y = TREE_HEIGHT * 0.45 - hNorm * TREE_HEIGHT;
+        const radius = TREE_BASE_RADIUS * (1 - hNorm * 0.95) + 4;
+        const theta = Math.random() * Math.PI * 2;
+
+        tx = Math.cos(theta) * radius;
+        ty = y;
+        tz = Math.sin(theta) * radius;
+        size = 3.2 + Math.random() * 2.8;
+        colorIndex = Math.floor(Math.random() * 4);
+      } else {
+        // Radiant Base Stardust Floor Ring
+        category = 'floor';
+        const r = 45 + Math.random() * 195;
+        const theta = Math.random() * Math.PI * 2;
+        tx = Math.cos(theta) * r;
+        ty = TREE_HEIGHT * 0.48 + (Math.random() - 0.5) * 6;
+        tz = Math.sin(theta) * r;
+        size = 1.2 + Math.random() * 2.1;
+        colorIndex = Math.floor(Math.random() * 4);
+      }
+
+      // Target 3D Morph Position (Giant 3D Floating 'JUNGKOOK' Sign)
+      const sample = sampledNamePoints[i % sampledNamePoints.length];
+      const morphWidth = 310;
+      const morphHeight = 76;
+      const depthThickness = 26;
+      const mx = sample.nx * morphWidth + (Math.random() - 0.5) * 3.5;
+      const my = sample.ny * morphHeight + (Math.random() - 0.5) * 3.5;
+      const mz = (Math.random() - 0.5) * depthThickness;
+
+      treeParticles.push({
+        tx, ty, tz,
+        mx, my, mz,
+        category,
+        size,
+        colorIndex,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 2.0 + Math.random() * 4.5,
+        glintOffset: Math.random() * 100
+      });
+    }
+
+    // 5. Orbiting Cylindrical 3D Ribbon Particles for 'JUNGKOOK'
+    // Wraps 'JUNGKOOK' around a cylinder orbiting the Christmas tree
+    for (let i = 0; i < RIBBON_PARTICLE_COUNT; i++) {
+      const sample = sampledNamePoints[Math.floor((i / RIBBON_PARTICLE_COUNT) * sampledNamePoints.length)];
+      // Arc span around cylinder (~165 degrees so it reads gracefully as it wraps around the tree)
+      const arcSpan = Math.PI * 0.92;
+      const baseAngle = sample.nx * (arcSpan * 0.5);
+      // Slight diagonal wave along the ribbon for elegance
+      const yOffset = sample.ny * 26 + Math.sin(sample.nx * 2.2) * 10;
+
+      ribbonParticles.push({
+        baseAngle,
+        yOffset,
+        radialJitter: (Math.random() - 0.5) * 5,
+        size: 1.8 + Math.random() * 2.1,
+        colorIndex: i % 4,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 2.5 + Math.random() * 4.0
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 3D PROJECTION & RENDERING HELPERS
+     * ============================================================================
+     */
+    function project3D(x, y, z, fov, camDist) {
+      // Rotate around Y (Yaw)
+      const cosY = Math.cos(state.camYaw);
+      const sinY = Math.sin(state.camYaw);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+
+      // Rotate around X (Pitch)
+      const cosP = Math.cos(state.camPitch);
+      const sinP = Math.sin(state.camPitch);
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = z1 * cosP + y * sinP;
+
+      const depth = camDist + z2;
+      if (depth <= 20) return null;
+
+      const scale = fov / depth;
+      return {
+        sx: width * 0.5 + x1 * scale,
+        sy: height * 0.5 + y2 * scale,
+        scale,
+        z: z2
+      };
+    }
+
+    // Draw a crisp 4-point diamond sparkle glint (✦)
+    function drawDiamondGlint(x, y, radius, color, alpha) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.min(1, alpha);
+
+      // Soft outer glow
+      const sprite = getGlowSprite(color, 64);
+      const glowSize = radius * 3.8;
+      ctx.drawImage(sprite, -glowSize * 0.5, -glowSize * 0.5, glowSize, glowSize);
+
+      // Sharp 4-point star flare
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      const longArm = radius * 2.4;
+      const shortArm = radius * 0.32;
+      ctx.moveTo(0, -longArm);
+      ctx.quadraticCurveTo(0, 0, longArm, 0);
+      ctx.quadraticCurveTo(0, 0, 0, longArm);
+      ctx.quadraticCurveTo(0, 0, -longArm, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -longArm);
+      ctx.closePath();
+      ctx.fill();
+
+      // Secondary subtle diagonal cross
+      ctx.rotate(Math.PI / 4);
+      ctx.beginPath();
+      const diagArm = radius * 1.15;
+      ctx.moveTo(0, -diagArm);
+      ctx.lineTo(shortArm * 0.5, 0);
+      ctx.lineTo(0, diagArm);
+      ctx.lineTo(-shortArm * 0.5, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Draw Radiant 3D Top Star with Lens-Flare Rays
+    function drawTopStar(fov, camDist, theme) {
+      // Fade star down smoothly when in full JUNGKOOK morph mode
+      const starAlpha = 1 - state.morphProgress * 0.88;
+      if (starAlpha <= 0.03) return;
+
+      const topY = -TREE_HEIGHT * 0.49 - 16;
+      const proj = project3D(0, topY, 0, fov, camDist);
+      if (!proj) return;
+
+      const pulse = 0.88 + 0.16 * Math.sin(state.time * 4.2);
+      const baseR = 26 * proj.scale * pulse;
+
+      ctx.save();
+      ctx.translate(proj.sx, proj.sy);
+      ctx.globalAlpha = starAlpha;
+
+      // Halo sprite
+      const halo = getGlowSprite(theme.starGlow, 128);
+      const haloDim = baseR * 6.5;
+      ctx.drawImage(halo, -haloDim * 0.5, -haloDim * 0.5, haloDim, haloDim);
+
+      // Rotating lens-flare light rays
+      ctx.save();
+      ctx.rotate(state.time * 0.45);
+      const rayCount = 8;
+      for (let i = 0; i < rayCount; i++) {
+        ctx.rotate((Math.PI * 2) / rayCount);
+        const rayLen = (i % 2 === 0 ? baseR * 3.6 : baseR * 2.1) * pulse;
+        const grad = ctx.createLinearGradient(0, 0, rayLen, 0);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+        grad.addColorStop(0.4, hexToRgba(theme.starRays, 0.35));
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -1.8 * proj.scale);
+        ctx.lineTo(rayLen, 0);
+        ctx.lineTo(0, 1.8 * proj.scale);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3D Rotating 5-Point Star Geometry
+      const spinScaleX = 0.65 + 0.35 * Math.abs(Math.cos(state.treeSpinAngle * 1.4));
+      ctx.scale(spinScaleX, 1);
+
+      ctx.beginPath();
+      const spikes = 5;
+      const outerRadius = baseR * 1.25;
+      const innerRadius = baseR * 0.52;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerRadius : innerRadius;
+        const angle = (i * Math.PI) / spikes - Math.PI / 2;
+        const px = Math.cos(angle) * r;
+        const py = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      const starGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, outerRadius);
+      starGrad.addColorStop(0, '#ffffff');
+      starGrad.addColorStop(0.55, theme.starRays);
+      starGrad.addColorStop(1, theme.starGlow);
+      ctx.fillStyle = starGrad;
+      ctx.shadowColor = theme.starGlow;
+      ctx.shadowBlur = 22;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * MAIN ANIMATION LOOP (60FPS)
+     * ============================================================================
+     */
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      state.time += dt;
+
+      const theme = THEMES[state.themeKey];
+
+      // Smoothly interpolate camera & morph state
+      state.camYaw += (state.targetYaw - state.camYaw) * 0.09;
+      state.camPitch += (state.targetPitch - state.camPitch) * 0.09;
+      state.zoom += (state.targetZoom - state.zoom) * 0.09;
+
+      const targetMorph = state.morphMode ? 1 : 0;
+      state.morphProgress += (targetMorph - state.morphProgress) * 0.055;
+
+      // Advance rotations
+      state.treeSpinAngle += dt * 0.42 * state.spinSpeed;
+      state.orbitAngle += dt * 0.95 * state.spinSpeed;
+
+      // Responsive FOV & Camera Distance
+      const minDim = Math.min(width, height);
+      const fov = Math.max(460, minDim * 0.95);
+      const camDist = (minDim < 600 ? 780 : 660) / state.zoom;
+
+      // 1. Render Deep Midnight Luxury Background
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      const bgGrad = ctx.createRadialGradient(
+        width * 0.5, height * 0.45, 20,
+        width * 0.5, height * 0.5, Math.max(width, height) * 0.8
+      );
+      bgGrad.addColorStop(0, theme.bgMid);
+      bgGrad.addColorStop(0.55, theme.bgTop);
+      bgGrad.addColorStop(1, theme.bgBot);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Additive Blending for Magical Glow
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 2. Render Soft Ambient Bokeh Circles
+      for (let i = 0; i < bokehOrbs.length; i++) {
+        const b = bokehOrbs[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.y < -0.1) b.y = 1.1;
+        if (b.x < -0.1) b.x = 1.1;
+        if (b.x > 1.1) b.x = -0.1;
+
+        const bx = b.x * width;
+        const by = b.y * height;
+        const pulseAlpha = b.alpha * (0.7 + 0.3 * Math.sin(state.time * 1.2 + b.phase));
+        ctx.globalAlpha = pulseAlpha;
+        const sprite = getGlowSprite(theme.starGlow, 64);
+        ctx.drawImage(sprite, bx - b.r, by - b.r, b.r * 2, b.r * 2);
+      }
+
+      // 3. Render Twinkling Background Stars
+      for (let i = 0; i < bgStars.length; i++) {
+        const s = bgStars[i];
+        const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(state.time * s.speed + s.phase));
+        const sx = s.x * width;
+        const sy = s.y * height;
+        ctx.globalAlpha = twinkle * 0.85;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.isCross && twinkle > 0.82) {
+          drawDiamondGlint(sx, sy, s.size * 1.5, theme.starRays, (twinkle - 0.82) * 3.5);
+        }
+      }
+
+      // 4. Collect All 3D Particles (Tree + Orbiting JUNGKOOK Ribbon) for Depth Sorting
+      const renderList = [];
+      const m = state.morphProgress;
+      // Smooth ease-in-out curve for morph
+      const easeM = m < 0.5 ? 2 * m * m : 1 - Math.pow(-2 * m + 2, 2) / 2;
+
+      const cosTree = Math.cos(state.treeSpinAngle);
+      const sinTree = Math.sin(state.treeSpinAngle);
+
+      // Gentle 3D sway when in Giant JUNGKOOK Morph mode
+      const morphYaw = Math.sin(state.time * 0.85 * state.spinSpeed) * 0.48;
+      const cosMorph = Math.cos(morphYaw);
+      const sinMorph = Math.sin(morphYaw);
+
+      for (let i = 0; i < treeParticles.length; i++) {
+        const p = treeParticles[i];
+
+        // Tree rotated coordinates
+        const rxTree = p.tx * cosTree - p.tz * sinTree;
+        const ryTree = p.ty;
+        const rzTree = p.tz * cosTree + p.tx * sinTree;
+
+        // Giant JUNGKOOK rotated coordinates
+        const rxMorph = p.mx * cosMorph - p.mz * sinMorph;
+        const ryMorph = p.my + Math.sin(state.time * 2 + p.mx * 0.02) * 4;
+        const rzMorph = p.mz * cosMorph + p.mx * sinMorph;
+
+        // Interpolate between Tree and Giant JUNGKOOK
+        const x = rxTree * (1 - easeM) + rxMorph * easeM;
+        const y = ryTree * (1 - easeM) + ryMorph * easeM;
+        const z = rzTree * (1 - easeM) + rzMorph * easeM;
+
+        const proj = project3D(x, y, z, fov, camDist);
+        if (!proj) continue;
+
+        let palette = theme.treePrimary;
+        if (p.category === 'garland') palette = theme.garland;
+        else if (p.category === 'ornament') palette = theme.treeSecondary;
+        else if (easeM > 0.5) palette = theme.ribbonText;
+
+        const color = palette[p.colorIndex % palette.length];
+        const twinkle = 0.5 + 0.5 * Math.sin(state.time * p.twinkleSpeed + p.phase);
+
+        renderList.push({
+          sx: proj.sx,
+          sy: proj.sy,
+          z: proj.z,
+          scale: proj.scale,
+          size: p.size,
+          color,
+          twinkle,
+          isRibbon: false,
+          category: p.category,
+          glintSeed: p.glintOffset
+        });
+      }
+
+      // 5. Orbiting Cylindrical 'JUNGKOOK' Ribbon Particles (Visible in Tree Mode)
+      const ribbonVisibility = 1 - easeM;
+      if (ribbonVisibility > 0.02) {
+        const orbitRadius = TREE_BASE_RADIUS + 34;
+        // Vertical gentle bobbing along the middle-lower body of the tree
+        const ribbonBaseY = 48 + Math.sin(state.time * 1.4) * 8;
+
+        for (let i = 0; i < ribbonParticles.length; i++) {
+          const rp = ribbonParticles[i];
+          const theta = rp.baseAngle + state.orbitAngle;
+          const r = orbitRadius + rp.radialJitter;
+
+          const x = Math.cos(theta) * r;
+          const z = Math.sin(theta) * r;
+          const y = ribbonBaseY + rp.yOffset - Math.sin(theta) * 14;
+
+          const proj = project3D(x, y, z, fov, camDist);
+          if (!proj) continue;
+
+          const color = theme.ribbonText[rp.colorIndex % theme.ribbonText.length];
+          const twinkle = 0.65 + 0.35 * Math.sin(state.time * rp.twinkleSpeed + rp.phase);
+
+          renderList.push({
+            sx: proj.sx,
+            sy: proj.sy,
+            z: proj.z,
+            scale: proj.scale,
+            size: rp.size,
+            color,
+            twinkle,
+            isRibbon: true,
+            ribbonAlpha: ribbonVisibility,
+            glintSeed: i * 1.37
+          });
+        }
+      }
+
+      // Sort back-to-front by camera-space Z for crisp 3D depth occlusion
+      renderList.sort((a, b) => b.z - a.z);
+
+      // 6. Render Sorted 3D Particles & Bling-Bling Diamond Sparkles
+      for (let i = 0; i < renderList.length; i++) {
+        const item = renderList[i];
+        // Depth attenuation (particles behind the tree center dim slightly for strong 3D depth)
+        const depthFactor = Math.max(0.28, Math.min(1.15, 1 - item.z / 520));
+        let alpha = (0.45 + 0.55 * item.twinkle) * depthFactor;
+
+        if (item.isRibbon) {
+          alpha *= item.ribbonAlpha;
+        }
+
+        const r = Math.max(0.8, item.size * item.scale);
+        const sprite = getGlowSprite(item.color, 64);
+        const drawDim = r * (item.isRibbon ? 4.4 : 4.0);
+
+        ctx.globalAlpha = Math.min(1, alpha);
+        ctx.drawImage(
+          sprite,
+          item.sx - drawDim * 0.5,
+          item.sy - drawDim * 0.5,
+          drawDim,
+          drawDim
+        );
+
+        // Hot white diamond core
+        if (item.twinkle > 0.68 && depthFactor > 0.55) {
+          ctx.globalAlpha = Math.min(1, alpha * 1.15);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(item.sx, item.sy, r * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Intense Bling-Bling 4-Point Diamond Glint Flashes (✦)
+        const flareWave = Math.sin(state.time * 5.5 + item.glintSeed);
+        if (flareWave > 0.965 && depthFactor > 0.62) {
+          const flareStrength = (flareWave - 0.965) / 0.035;
+          drawDiamondGlint(item.sx, item.sy, r * 1.45, item.color, flareStrength * alpha);
+        }
+      }
+
+      // 7. Draw Radiant Top Star
+      drawTopStar(fov, camDist, theme);
+
+      // 8. Draw Gentle Falling Snowflakes
+      for (let i = 0; i < snowflakes.length; i++) {
+        const sf = snowflakes[i];
+        sf.y += sf.vy;
+        sf.x += Math.sin(state.time * 1.5 + sf.driftPhase) * sf.driftAmp;
+        if (sf.y > 1.02) {
+          sf.y = -0.02;
+          sf.x = Math.random();
+        }
+        const sx = sf.x * width;
+        const sy = sf.y * height;
+        ctx.globalAlpha = sf.alpha;
+        const snowSprite = getGlowSprite('#ffffff', 32);
+        const sDim = sf.r * 3.6;
+        ctx.drawImage(snowSprite, sx - sDim * 0.5, sy - sDim * 0.5, sDim, sDim);
+      }
+
+      // 9. Draw Interactive Cursor Magic Sparkle Trail
+      for (let i = cursorSparkles.length - 1; i >= 0; i--) {
+        const cs = cursorSparkles[i];
+        cs.x += cs.vx;
+        cs.y += cs.vy;
+        cs.life -= dt * 1.6;
+        if (cs.life <= 0) {
+          cursorSparkles.splice(i, 1);
+          continue;
+        }
+        drawDiamondGlint(cs.x, cs.y, cs.size * cs.life, theme.starRays, cs.life);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * POINTER, TOUCH & ZOOM INTERACTIONS
+     * ============================================================================
+     */
+    function spawnCursorSparkle(x, y) {
+      if (cursorSparkles.length > 45) return;
+      cursorSparkles.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y: y + (Math.random() - 0.5) * 10,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: -0.4 - Math.random() * 0.8,
+        size: 2.2 + Math.random() * 2.5,
+        life: 1.0
+      });
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      state.isDragging = true;
+      state.lastPointerX = e.clientX;
+      state.lastPointerY = e.clientY;
+      spawnCursorSparkle(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (Math.random() < 0.45) {
+        spawnCursorSparkle(e.clientX, e.clientY);
+      }
+      if (!state.isDragging) return;
+      const dx = e.clientX - state.lastPointerX;
+      const dy = e.clientY - state.lastPointerY;
+      state.lastPointerX = e.clientX;
+      state.lastPointerY = e.clientY;
+
+      state.targetYaw += dx * 0.0065;
+      state.targetPitch = Math.max(-0.45, Math.min(0.65, state.targetPitch + dy * 0.005));
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.isDragging = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = -Math.sign(e.deltaY) * 0.09;
+      state.targetZoom = Math.max(0.55, Math.min(1.85, state.targetZoom + delta));
+    }, { passive: false });
+
+    // Pinch-to-zoom support on mobile touchscreens
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        state.pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const newDist = Math.hypot(dx, dy);
+        if (state.pinchDist > 0) {
+          const scaleRatio = newDist / state.pinchDist;
+          state.targetZoom = Math.max(0.55, Math.min(1.85, state.targetZoom * scaleRatio));
+        }
+        state.pinchDist = newDist;
+      }
+    }, { passive: true });
+
+    /**
+     * ============================================================================
+     * BUILT-IN CRYSTAL MUSIC BOX SYNTHESIZER (WEB AUDIO API)
+     * Plays a magical bell rendition of "We Wish You a Merry Christmas"
+     * ============================================================================
+     */
+    let audioCtx = null;
+    let musicPlaying = false;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    // Frequencies (Hz) for "We Wish You a Merry Christmas" in C Major
+    const NOTES = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+    };
+
+    const MELODY = [
+      { f: NOTES.G4, d: 420 },
+      { f: NOTES.C5, d: 420 }, { f: NOTES.C5, d: 210 }, { f: NOTES.D5, d: 210 }, { f: NOTES.C5, d: 210 }, { f: NOTES.B4, d: 210 },
+      { f: NOTES.A4, d: 420 }, { f: NOTES.A4, d: 420 }, { f: NOTES.A4, d: 420 },
+      { f: NOTES.D5, d: 420 }, { f: NOTES.D5, d: 210 }, { f: NOTES.E5, d: 210 }, { f: NOTES.D5, d: 210 }, { f: NOTES.C5, d: 210 },
+      { f: NOTES.B4, d: 420 }, { f: NOTES.G4, d: 420 }, { f: NOTES.G4, d: 420 },
+      { f: NOTES.E5, d: 420 }, { f: NOTES.E5, d: 210 }, { f: NOTES.F5, d: 210 }, { f: NOTES.E5, d: 210 }, { f: NOTES.D5, d: 210 },
+      { f: NOTES.C5, d: 420 }, { f: NOTES.A4, d: 420 }, { f: NOTES.G4, d: 210 }, { f: NOTES.G4, d: 210 },
+      { f: NOTES.A4, d: 420 }, { f: NOTES.D5, d: 420 }, { f: NOTES.B4, d: 420 },
+      { f: NOTES.C5, d: 900 }
+    ];
+
+    function playCrystalBell(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // Fundamental sine chime
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      // Overtone harmonic for music-box sparkle
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.18, now);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.45);
+
+      osc1.connect(gain);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 1.5);
+      osc2.stop(now + 1.5);
+    }
+
+    function scheduleNextNote() {
+      if (!musicPlaying) return;
+      const step = MELODY[noteIndex % MELODY.length];
+      playCrystalBell(step.f);
+      noteIndex++;
+      musicTimer = setTimeout(scheduleNextNote, step.d);
+    }
+
+    function toggleMusic() {
+      const musicLabel = document.getElementById('musicLabel');
+      const musicBtn = document.getElementById('musicBtn');
+
+      if (!musicPlaying) {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        musicPlaying = true;
+        noteIndex = 0;
+        scheduleNextNote();
+        musicLabel.textContent = 'Nhạc hộp nhạc: Bật';
+        musicBtn.classList.add('border-purple-300/70', 'bg-purple-500/25');
+      } else {
+        musicPlaying = false;
+        clearTimeout(musicTimer);
+        musicLabel.textContent = 'Nhạc hộp nhạc: Tắt';
+        musicBtn.classList.remove('border-purple-300/70', 'bg-purple-500/25');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * UI CONTROLS BINDING (VIETNAMESE)
+     * ============================================================================
+     */
+    const modeTreeBtn = document.getElementById('modeTreeBtn');
+    const modeMorphBtn = document.getElementById('modeMorphBtn');
+    const modeSubtitle = document.getElementById('modeSubtitle');
+
+    function setDisplayMode(isMorph) {
+      state.morphMode = isMorph;
+      if (!isMorph) {
+        modeTreeBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-lg shadow-purple-500/25 cursor-pointer';
+        modeMorphBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 text-white/75 hover:text-white cursor-pointer';
+        modeSubtitle.textContent = 'Chữ JUNGKOOK đang xoay tròn quanh cây thông • Kéo để xoay góc nhìn';
+      } else {
+        modeMorphBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-lg shadow-purple-500/25 cursor-pointer';
+        modeTreeBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 text-white/75 hover:text-white cursor-pointer';
+        modeSubtitle.textContent = 'Hiệu ứng hạt kim cương xếp thành tên JUNGKOOK 3D lấp lánh';
+      }
+    }
+
+    modeTreeBtn.addEventListener('click', () => setDisplayMode(false));
+    modeMorphBtn.addEventListener('click', () => setDisplayMode(true));
+
+    // Theme Palette Buttons
+    const themeBtns = document.querySelectorAll('.theme-btn');
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-theme');
+        state.themeKey = selected;
+        themeBtns.forEach((b) => {
+          b.classList.remove('border-purple-300/60', 'bg-purple-500/25', 'text-white');
+          b.classList.add('border-white/10', 'bg-white/5', 'text-white/75');
+        });
+        btn.classList.remove('border-white/10', 'bg-white/5', 'text-white/75');
+        btn.classList.add('border-purple-300/60', 'bg-purple-500/25', 'text-white');
+      });
+    });
+
+    // Spin Speed Buttons
+    const speedBtns = document.querySelectorAll('.speed-btn');
+    speedBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.spinSpeed = parseFloat(btn.getAttribute('data-speed'));
+        speedBtns.forEach((b) => {
+          b.classList.remove('bg-white/15', 'text-white', 'font-medium');
+          b.classList.add('text-white/70');
+        });
+        btn.classList.remove('text-white/70');
+        btn.classList.add('bg-white/15', 'text-white', 'font-medium');
+      });
+    });
+
+    // Music Button
+    document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+
+    // Hide / Show UI Toggle for Clean Screen Recording
+    const toggleUiBtn = document.getElementById('toggleUiBtn');
+    const toggleUiText = document.getElementById('toggleUiText');
+    const controlDock = document.getElementById('controlDock');
+    const topHeader = document.getElementById('topHeader');
+
+    toggleUiBtn.addEventListener('click', () => {
+      state.uiHidden = !state.uiHidden;
+      if (state.uiHidden) {
+        controlDock.style.opacity = '0';
+        controlDock.style.pointerEvents = 'none';
+        topHeader.style.opacity = '0.35';
+        toggleUiText.textContent = 'Hiện UI';
+      } else {
+        controlDock.style.opacity = '1';
+        controlDock.style.pointerEvents = 'auto';
+        topHeader.style.opacity = '1';
+        toggleUiText.textContent = 'Ẩn UI';
+      }
+    });
+
+    // Start Animation on Window Load
+    window.onload = function () {
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
